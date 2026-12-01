@@ -114,6 +114,31 @@ final_resp = clean_session.post(
 
 Once the correct code is known, this starts a completely fresh, brand new session, untouched by any of the earlier parallel guessing, and manually hands it the exact session cookie that was saved earlier plus `verify=carlos`, then submits the one known-correct code by itself, cleanly, with nothing else happening at the same time to interfere
 
+
+## The flow, step by step, for memory (not the code itself)
+
+Written as "what do I need right now, and why" rather than syntax, since the flow is the reusable part, not the exact lines.
+
+1. **I need a way to hold onto cookies across multiple requests automatically.** A real login isn't one request, it's many in a row, and the server only recognizes me if the same cookies travel with every one of them, the way a browser does automatically. This is what a Session object is for.
+
+2. **I need to actually become a logged-in user first, before anything else is possible.** None of the later steps mean anything if I haven't passed the normal front door yet. This is the plain login with my own real username and password.
+
+3. **I need to make the server generate a 2FA code for someone else, not for me.** This is the actual vulnerability: the server decides whose code to generate based on a cookie it shouldn't blindly trust, so I manually set that cookie to the victim's name myself, overriding what it would normally be.
+
+4. **I need to save proof of my logged-in state right now, before anything risky happens to it.** The next step runs many requests at once, and those can accidentally overwrite each other's results. If something important might get clobbered, grab a safe copy of it first, while it's still clean.
+
+5. **I need to try many possible codes quickly, since I don't know the right one.** Trying thousands of guesses one at a time takes forever, the same problem Burp Community had. Running many guesses in parallel is the fix.
+
+6. **I need to recognize success the moment it happens, and stop everyone else immediately.** Once the right code is found, letting the rest keep running just wastes time and risks more interference.
+
+7. **I need to actually use the correct code safely, away from all that parallel chaos.** This is where things broke twice: either the parallel mess corrupted the result, or redoing an earlier step accidentally invalidated the code. The fix is one final, calm, isolated request, using only the clean saved pieces from step 4.
+
+8. **I need to confirm it actually worked, not just assume it did.** A success-looking status code alone doesn't prove anything, actually reading the page's real content is the only real proof.
+
+**The whole shape, in one line:** session → log in as myself → trick the server about who the code belongs to → save proof before risk → guess fast in parallel → catch the win and stop everyone else → step away and finish clean → verify by actually reading the result.
+
+This same shape applies to any future lab needing a brute-force or a race against multiple requests, that's the transferable part, not the exact syntax.
+
 ## Key takeaways
 
 - Burp Suite Community Edition's Intruder throttling is a real, practical limit, not just an inconvenience, for any lab needing a large brute force like 10,000 codes. Writing a small Python script using the requests library is a legitimate, much faster alternative for exactly this situation
