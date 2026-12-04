@@ -115,7 +115,7 @@ Work in this order. SQL is already a strength, so Injection should go quickly.
   - [ ] Lab: Blind OS command injection with out-of-band data exfiltration (blocked, requires Burp Collaborator)
 - [x] A01 Broken Access Control: IDOR, privilege escalation (L3)
 - [x] A07 Authentication Failures (L3)
-- [ ] A02 Security Misconfiguration (L2)
+- [x] A02 Security Misconfiguration (L2)
 - [ ] A04 Cryptographic Failures (L2)
 - [ ] A06 Insecure Design (L2)
 - [ ] SSRF: no longer its own OWASP entry, but still a PortSwigger topic (L2)
