@@ -55,12 +55,5 @@ Inside the downloaded `.git` folder, `git log --oneline` showed two commits, one
 - Information disclosure as a category is really one idea repeated in five different shapes: the application reveals something internal, whether that is a stack trace, a hidden debug link, a stray backup file, an auto-added header, or old version control history, that was never meant to be visible, and that leftover visibility becomes the whole exploit.
 - A server-side security decision should never rely on something the client can influence or that is handed back to the client in the first place, whether that is a verbose error message, a debug endpoint, a backup file sitting in a predictable location, or a header the server itself appended.
 
-## The flow, step by step, for memory (not the code itself)
-
-1. **I need to look at what the application accidentally hands back, not just what it intends to show me.** Error messages, comments, headers, and leftover files are all unintentional output, and unintentional output is exactly where secrets hide.
-
-2. **I need to try the free, manual version of a technique before assuming a tool's Pro feature is required.** Automated discovery tools exist to save time doing something a human can still do by hand: reading source, checking a few predictable paths, grepping through text.
-
-3. **I need to remember that removing something from the current version of a file does not remove it from history.** Git, backups, and comments all preserve a trail, and the trail is often just as exploitable as the live page.
 
 **The whole shape, in one line:** check what the application reveals by accident → try the manual route before assuming a lab is blocked → remember old versions, comments and backups keep secrets alive even after they're "removed."
