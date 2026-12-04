@@ -1,5 +1,4 @@
-# Day 42: Information Disclosure, All 5 Labs Solved, Two "Blocked" Labs Solved Manually Instead
-
+# Day 42: Information Disclosure, All 5 Labs Solved
 - Lab: Information disclosure in error messages, solved (Apprentice)
 - Lab: Information disclosure on debug page, solved (Apprentice)
 - Lab: Source code disclosure via backup files, solved (Apprentice)
