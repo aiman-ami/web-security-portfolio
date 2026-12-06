@@ -1,9 +1,10 @@
-# Day 43: JWT Attacks, Two Authentication Bypasses via Broken Signature Handling
+# Day 43: JWT Attacks, Three Labs from Unverified Signatures to a Forged Key
 
 - Lab: JWT authentication bypass via unverified signature, solved (Apprentice)
 - Lab: JWT authentication bypass via flawed signature verification, solved (Apprentice)
+- Lab: JWT authentication bypass via weak signing key, solved (Practitioner)
 
-Roadmap: A04 Cryptographic Failures, mapped to PortSwigger's JWT topic. Also installed Burp's JWT Editor extension via the BApp Store, needed for later labs in this topic involving key generation and signing, not required for either lab solved today.
+Roadmap: A04 Cryptographic Failures, mapped to PortSwigger's JWT topic. Installed Burp's JWT Editor extension via the BApp Store and hashcat via apt, both needed for the third lab today.
 
 ## What I learned
 
@@ -17,14 +18,32 @@ Changed the request path to `/admin` and sent it, which confirmed the admin pane
 
 ### JWT authentication bypass via flawed signature verification
 
-Same starting point as the previous lab: captured the session JWT, sent it to Repeater, and confirmed `/admin` required the `administrator` role. Opened the Inspector and changed the `sub` claim to `administrator` the same way as before.
+Same starting point: captured the session JWT, sent it to Repeater, confirmed `/admin` required the `administrator` role, and changed `sub` to `administrator` in the Inspector.
 
 This server did check for a signature, so editing the claim alone was not enough. The difference was in the JWT header: the `alg` parameter tells the server which algorithm to use for verification, and this server trusted whatever algorithm the token claimed to use. Changed `alg` to `none`, applied the change, then manually removed the signature from the raw token in the message editor, careful to leave the trailing dot after the payload so the token kept its correct three-part structure. Sent the request, and the server accepted the token as valid despite having no signature at all, because it had been told not to verify one.
 
 - One sentence: a verification step that lets the party being verified choose the method of verification is not a verification step, it is a suggestion, and `alg: none` is the JWT spec's own built-in way of saying "please don't check this."
 
+### JWT authentication bypass via weak signing key
+
+This lab's server did verify signatures properly, but it signed tokens using an extremely weak, guessable secret key, so the fix was to crack the key itself rather than bypass verification.
+
+Installed hashcat (`sudo apt install -y hashcat`) and downloaded the wordlist of common JWT secrets linked from the lab. Captured the session JWT from the post-login request, then ran:
+
+```
+hashcat -a 0 -m 16500 <the JWT> jwt.secrets.list
+```
+
+Mode `16500` tells hashcat this is a JWT-HMAC cracking job, and `-a 0` is a straight dictionary attack, try every word in the list as the key. Hashcat found the secret almost instantly: `secret1`.
+
+JWT signing keys for HMAC algorithms need to be Base64-encoded before use, so I encoded `secret1` into `c2VjcmV0MQ==`. In Burp's JWT Editor Keys tab, created a new symmetric key, generated a placeholder JWK, then replaced its `k` property with that Base64 string, this makes the key material match what the server is actually using to sign tokens.
+
+Back in Repeater, opened the request's JSON Web Token tab, changed `sub` to `administrator`, then used the Sign button with "Don't modify header" selected and picked the new key. Since the key now matched the server's real secret, this produced a signature the server would accept as genuine. Sent the request and had full admin access, then hit the delete endpoint for `carlos` to solve the lab.
+
+- One sentence: a JWT's signature only protects a token if the key behind it is actually hard to guess, a cryptographically strong verification scheme built on a weak, dictionary-crackable secret is really no stronger than having no signature check at all.
+
 ## Key takeaways
 
-- Both labs look identical from the outside, same login, same `/admin` target, same claim edit, but they exploit two different failures: one server never checked a signature at all, the other server checked for one but let the token itself declare that no checking was needed. Telling these apart means actually testing what the server verifies, not just assuming "it has a signature" means "it is protected."
-- `alg: none` is a specific, well-documented JWT vulnerability class, not a one-off trick for this lab. Any JWT library or handwritten verification logic that reads the algorithm from the token's own header, rather than enforcing a fixed expected algorithm server-side, is vulnerable to the exact same bypass.
-- Burp's Inspector panel was enough for both of today's labs since neither required generating a valid signature, only removing one or sending claims unsigned. The JWT Editor extension becomes necessary once a lab requires actually forging a signed token, which is coming up next in this topic.
+- All three labs attack the same core trust assumption, that a signed JWT can be relied on to say who the user really is, but each one breaks that assumption at a different layer: no verification at all, verification that trusts an attacker-controlled algorithm field, and verification that's technically correct but built on a secret weak enough to brute-force.
+- `alg: none` and weak signing keys are both real, well-documented JWT vulnerability classes, not lab-only tricks. Any JWT implementation that reads its verification algorithm from the token itself, or that signs tokens with a short, common, or hardcoded secret, is vulnerable to the same style of attack seen here.
+- Today was also the first lab needing an external cracking tool outside Burp. Hashcat's `-m 16500` mode exists specifically for JWT-HMAC hashes, worth remembering as the entry point whenever a JWT secret needs brute-forcing rather than its signature verification needing to be bypassed outright.
