@@ -1,24 +1,22 @@
-# Day 45: JWT Algorithm Confusion with No Exposed Key, Blocked After Multiple Attempts
+# Day 45: Algorithm Confusion Labs, Both Blocked
 
+- Lab: JWT authentication bypass via algorithm confusion, attempted, not solved (Expert) — carried over from Day 44
 - Lab: JWT authentication bypass via algorithm confusion with no exposed key, attempted, not solved (Expert)
 
-Roadmap: A04 Cryptographic Failures, mapped to PortSwigger's JWT topic. Installed Docker via apt (using Docker's official repository rather than snap, since snap's Docker package is often outdated and WSL compatibility is less reliable) to run the PortSwigger-provided `sig2n` tool.
+Roadmap: A04 Cryptographic Failures, mapped to PortSwigger's JWT topic. Installed Docker via apt (official Docker repository, not snap) in WSL to run `portswigger/sig2n` for the second lab.
 
 ## What I attempted
 
-Unlike the previous algorithm confusion lab, this one exposes no public key endpoint at all, so the server's public key has to be mathematically derived instead of fetched directly. The approach:
+**Algorithm confusion (Day 44 carryover):** the server exposes its RSA public key at `/jwks.json`. The approach was to fetch that key, convert it to PEM, Base64-encode it, and use it as the `k` value of a symmetric key to forge an `HS256`-signed token, exploiting a server that accepts both `RS256` and `HS256` without restriction. Repeated attempts at encoding the PEM key correctly, including trying a browser console workaround to avoid Windows-style line endings corrupting the Base64 string, still resulted in a 401 Unauthorized.
 
-1. Logged in, captured a session JWT, logged out, logged back in, and captured a second session JWT. Two valid tokens signed by the same real key are required as input.
-2. Ran `docker run --rm -it portswigger/sig2n <token1> <token2>` in the terminal, which outputs one or more calculated candidate values of `n` (the RSA modulus), since the maths can produce more than one mathematically valid answer even though only one matches the server's real key.
-3. For the candidate key output, generated a symmetric key in JWT Editor with `k` set to the Base64-encoded X.509 public key, changed `alg` to `HS256`, set `sub` to `administrator`, signed with that key, and sent the request to `/admin`.
-4. Result: 401 Unauthorized, same outcome as the previous algorithm confusion lab.
+**Algorithm confusion with no exposed key:** this variant has no public key endpoint at all, so the key has to be mathematically derived. Captured two valid session JWTs, ran `docker run --rm -it portswigger/sig2n <token1> <token2>`, which outputs one or more candidate values. The first candidate key was accepted by JWT Editor without error, but still produced a 401 on the forged `/admin` request. The second candidate key was rejected outright by JWT Editor as an invalid key when pasted into the `k` field, likely due to encoding mismatch (standard Base64 vs. Base64URL) or an accidental copy of the wrong value, not yet confirmed which.
 
 ## Where I got stuck
 
-Followed the documented solution steps closely, including comparing the attempted key material carefully against what Burp's JWT Editor generated. The attack logic itself, treating the RSA public key as a shared HMAC secret to exploit a server that accepts both `RS256` and `HS256` without restriction, is understood and was correctly set up each time. The blocker both times has been getting an exact byte-for-byte match of the key material into Burp's symmetric key field, something that is hard to fully verify without a second pair of eyes or a way to directly diff the bytes against what the server expects.
+Both labs hinge on getting an exact, byte-for-byte correct copy of RSA key material into a JWT Editor symmetric key. The attack logic itself, treating an RSA public key as a shared HMAC secret, is understood correctly in both cases. The actual blocker has been verifying that the key material transcribed into Burp matches the server's real key exactly, something very hard to confirm alone without a second pair of eyes or a reliable way to diff the raw bytes.
 
-- One sentence worth remembering for later: when self-studying a lab like this with no one to check work against in real time, a mismatch invisible to the eye (encoding, line endings, an extra character) can look identical to a correct answer and is very hard to rule out alone.
+- One sentence worth remembering for later: self-studying a lab like this with no one to check work against in real time means an invisible byte-level mismatch, encoding, line endings, or a mis-copied value, can look identical to a correct answer and is genuinely hard to rule out solo.
 
 ## Decision
 
-Marking this lab blocked for now rather than continuing to burn time against the same wall. Plan to revisit later, possibly testing with a Linux-native approach (openssl/base64 directly in WSL rather than browser-based encoding) to remove another possible source of byte-level mismatch, and to explicitly verify each candidate key from `sig2n`'s output against `/my-account` before using it, in case the wrong candidate was being used.
+Marking both algorithm confusion labs blocked for now rather than continuing to burn time against the same class of problem. Plan to revisit later with a Linux-native approach (openssl/base64 directly in WSL instead of browser-based encoding) to remove one likely source of mismatch, and to double check Base64 vs. Base64URL encoding specifically before re-attempting.
