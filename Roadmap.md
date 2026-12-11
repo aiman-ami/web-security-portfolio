@@ -153,13 +153,15 @@ Work in this order. SQL is already a strength, so Injection should go quickly.
 
 Goals, not deadlines. Real bug bounty results take time and are never guaranteed.
 
-- [ ] Set up my HackerOne account and profile
+- [x] Set up my HackerOne account and profile
 - [ ] Start with VDPs (non-paying programs), lower competition (L2)
 - [ ] Report writing: title, severity, steps, impact, PoC (L3)
 - [ ] Land my first valid report, even informational or low
 - [ ] Get my first duplicate
 - [ ] Earn my first bounty payout
-- [ ] Build an Upwork profile with sample reports and land my first freelance audit client
+- [ ] Update LinkedIn to reflect security/bug bounty work (hold off until after first valid or duplicate report)
+- [ ] Write public write-ups of resolved HackerOne reports on LinkedIn, once disclosure is allowed
+- [ ] Direct freelance outreach (hold off until bug bounty is solidly underway, after first valid report)
 
 ---
 
