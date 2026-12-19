@@ -84,7 +84,7 @@ Order of work: account and Burp setup first, then Injection labs. Do 2A alongsid
 
 ### 2A. How the web works (run alongside 2B and 2C)
 
-- [ ] HTML, CSS and JS basics: how a browser turns a page into what I see (L2)
+- [x] HTML, CSS and JS basics: how a browser turns a page into what I see (L2)
 - [ ] Same-Origin Policy and CORS (L2, concept level)
 - [ ] Forms, logins, sessions and cookies: what happens from the login click to the logged-in page (L3)
 - [ ] Authentication flows: password reset, JWT, OAuth (L2)
@@ -119,7 +119,7 @@ Work in this order. SQL is already a strength, so Injection should go quickly.
 - [x] A04 Cryptographic Failures (L2)
   - [ ] Lab: JWT authentication bypass via algorithm confusion (blocked, byte-level key encoding issue, unresolved)
   - [ ] Lab: JWT authentication bypass via algorithm confusion with no exposed key (blocked, byte-level key encoding issue, unresolved)
-- [ ] A06 Insecure Design (L2)
+- [x] A06 Insecure Design (L2)
 - [x] SSRF: no longer its own OWASP entry, but still a PortSwigger topic (L2)
   - [ ] Lab: Blind SSRF with out-of-band detection, blocked, requires Burp Suite Professional (Practitioner)
   - [ ] Lab: Blind SSRF with Shellshock exploitation, blocked, requires Burp Suite Professional (Expert)
