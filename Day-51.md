@@ -53,8 +53,3 @@ Emailed security@hackthebox.com with three questions:
 
 No program has been chosen yet. The choice depends on the Hack The Box reply. Tines is the fallback because it has no minimum Signal requirement.
 
-## Next session
-
-- Check for a reply from Hack The Box.
-- Decide on the first program.
-- No testing until the scope and account rules are confirmed.
