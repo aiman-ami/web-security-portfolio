@@ -34,9 +34,3 @@ Today was a hands-on session using only public example sites (example.com and ex
 
 - Inspect the Access-Control response headers in the Network tab.
 - Remaining 2A bullets: forms, logins, sessions and cookies; authentication flows (password reset, JWT, OAuth).
-
-## Next session
-
-- Continue Bullet 2 with CORS headers in the Network tab, then the PortSwigger CORS topic at concept level.
-- Check for a reply from Hack The Box.
-- No testing of any bug bounty program until scope and account rules are confirmed.
